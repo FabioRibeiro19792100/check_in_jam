@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Problema do "Salto" - Plugin para Jogo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 36px;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+
+        .problem-statement {
+            background: #fee2e2;
+            border-left: 6px solid #dc2626;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+        }
+        .problem-statement h2 {
+            color: #991b1b;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        .problem-statement p {
+            color: #7f1d1d;
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+        .problem-statement .highlight {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .scenario-cards {
+            display: grid;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .scenario-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .scenario-header {
+            padding: 25px;
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .scenario-1 .scenario-header { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .scenario-2 .scenario-header { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        
+        .scenario-body {
+            padding: 30px;
+        }
+        .scenario-step {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+        .step-actor {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .actor-icon {
+            font-size: 48px;
+        }
+        .actor-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #6b7280;
+            text-align: center;
+        }
+        .step-content h4 {
+            color: #1f2937;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .step-content p {
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .step-content .detail {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #059669;
+        }
+
+        .critical-question {
+            background: #fef3c7;
+            border: 3px solid #f59e0b;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+        .critical-question h3 {
+            color: #92400e;
+            font-size: 24px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .critical-question p {
+            color: #78350f;
+            font-size: 16px;
+            line-height: 1.8;
+            text-align: center;
+        }
+        .critical-question .big-emoji {
+            font-size: 64px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .solution-comparison {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-top: 40px;
+        }
+        .solution-comparison h2 {
+            color: #1f2937;
+            margin-bottom: 30px;
+            font-size: 28px;
+            text-align: center;
+        }
+        .solutions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        .solution-box {
+            border: 3px solid #e5e7eb;
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s;
+        }
+        .solution-box:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+        }
+        .solution-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .solution-desc {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .solution-steps {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+        .solution-steps ol {
+            margin-left: 20px;
+        }
+        .solution-steps li {
+            margin-bottom: 8px;
+            color: #4b5563;
+        }
+
+        .reality-check {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-top: 40px;
+        }
+        .reality-check h2 {
+            color: #1f2937;
+            margin-bottom: 25px;
+            font-size: 28px;
+        }
+        .reality-check p {
+            color: #4b5563;
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        .reality-check .conclusion {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+        .reality-check .conclusion h3 {
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        .reality-check .conclusion ul {
+            list-style: none;
+            line-height: 2;
+        }
+        .reality-check .conclusion li::before {
+            content: '✓ ';
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .diagram {
+            background: #1f2937;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 25px 0;
+            color: white;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+        .diagram .arrow {
+            color: #fbbf24;
+            font-weight: bold;
+        }
+        .diagram .person {
+            color: #60a5fa;
+        }
+        .diagram .action {
+            color: #34d399;
+        }
+        .diagram .problem {
+            color: #f87171;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤔 O Problema do "Salto"</h1>
+        <div class="subtitle">Como os membros conectam plugin → jogo específico?</div>
+
+        <div class="problem-statement">
+            <h2>⚠️ O Ponto Crítico que Você Identificou</h2>
+            <p>
+                Quando um participante abre o plugin no Roblox Studio, <strong>ele pode estar em QUALQUER projeto</strong>. 
+                Pode ser:
+            </p>
+            <ul style="margin: 15px 0 15px 25px; line-height: 2;">
+                <li>Um projeto novo que ele acabou de criar</li>
+                <li>Um projeto velho dele de 2023</li>
+                <li>Um jogo da Game Jam (mas qual? De qual grupo?)</li>
+                <li>Um projeto de teste aleatório</li>
+            </ul>
+            <div class="highlight">
+                🎯 PERGUNTA CHAVE: Como o plugin sabe EM QUAL JOGO colocar o token daquela pessoa?
+            </div>
+        </div>
+
+        <div class="scenario-cards">
+            <div class="scenario-card scenario-1">
+                <div class="scenario-header">
+                    ❌ Cenário Problemático (Sem Solução Clara)
+                </div>
+                <div class="scenario-body">
+                    <div class="scenario-step">
+                        <div class="step-actor">
+                            <div class="actor-icon">👤</div>
+                            <div class="actor-name">Alice</div>
+                        </div>
+                        <div class="step-content">
+                            <h4>1. Alice cria o projeto do template</h4>
+                            <p>Usa o plugin, cria projeto, deixa seu token</p>
+                            <div class="detail">✓ Token Alice em: ProjectAlice.rbxl</div>
+                        </div>
+                    </div>
+
+                    <div class="scenario-step">
+                        <div class="step-actor">
+                            <div class="actor-icon">👤</div>
+                            <div class="actor-name">Bob</div>
+                        </div>
+                        <div class="step-content">
+                            <h4>2. Bob abre o Studio (mas qual projeto?)</h4>
+                            <p>Bob abre o Roblox Studio... e agora?</p>
+                            <div class="detail" style="color: #dc2626;">
+                                ❌ PROBLEMA: Bob não está no projeto da Alice!<br>
+                                Ele está em um projeto vazio novo.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="scenario-step">
+                        <div class="step-actor">
+                            <div class="actor-icon">🤖</div>
+                            <div class="actor-name">Plugin</div>
+                        </div>
+                        <div class="step-content">
+                            <h4>3. Plugin do Bob executa</h4>
+                            <p>Plugin cria token do Bob... mas em QUAL jogo?</p>
+                            <div class="detail" style="color: #dc2626;">
+                                ❌ Se criar no projeto atual do Bob → token vai pro projeto ERRADO<br>
+                                ❌ Plugin não tem como saber qual é o projeto da Alice
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="scenario-step">
+                        <div class="step-actor">
+                            <div class="actor-icon">😵</div>
+                            <div class="actor-name">Resultado</div>
+                        </div>
+                        <div class="step-content">
+                            <h4>4. Tokens em lugares diferentes</h4>
+                            <p>Cada pessoa criou token no SEU projeto, não no projeto DO GRUPO</p>
+                            <div class="detail" style="color: #dc2626;">
+                                Alice.rbxl → Token da Alice ✓<br>
+                                Bob.rbxl → Token do Bob ✓<br>
+                                Carol.rbxl → Token da Carol ✓<br>
+                                <br>
+                                Mas o jogo final é um só! Cadê os outros tokens?
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scenario-card scenario-2">
+                <div class="scenario-header">
+                    ✅ Cenário Correto (Com Team Create)
+                </div>
+                <div class="scenario-body">
+                    <div class="scenario-step">
+                        <div class="step-actor">
+                            <div class="actor-icon">👤</div>
+                            <div class="actor-name">Alice</div>
+                        </div>
+                        <div class="step-content">
+                            <h4>1. Alice cria projeto e PUBLICA</h4>
+                            <p>Cria via plugin, publica no Roblox, habilita Team Create</p>
+                            <div class="detail">
+                                ✓ Projeto publicado: roblox.com/games/123456789<br>
+                                ✓ Team Create ON<br>
+                                ✓ Token da Alice dentro do jogo
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="scenario-step">
+                        <div class="step-actor">
+                            <div class="actor-icon">👤</div>
+                            <div class="actor-name">Bob</div>
+                        </div>
+                        <div class="step-content">
+                            <h4>2. Bob ABRE O JOGO via Team Create</h4>
+                            <p>Alice adiciona Bob no Team Create. Bob abre aquele jogo específico.</p>
+                            <div class="detail">
+                                ✓ Bob abre: roblox.com/games/123456789 (mesmo jogo da Alice!)<br>
+                                ✓ Bob está DENTRO do projeto da Alice
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="scenario-step">
+                        <div class="step-actor">
+                            <div class="actor-icon">🤖</div>
+                            <div class="actor-name">Plugin</div>
+                        </div>
+                        <div class="step-content">
+                            <h4>3. Plugin detecta que Bob está no jogo da Game Jam</h4>
+                            <p>Plugin vê que existe GameJamCore (objeto do template). Adiciona token do Bob.</p>
+                            <div class="detail">
+                                ✓ Plugin detectou: ServerStorage.GameJamCore existe!<br>
+                                ✓ Adiciona: Attribute "Creator_Bob" = true<br>
+                                ✓ Agora o jogo tem tokens de Alice E Bob
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="scenario-step">
+                        <div class="step-actor">
+                            <div class="actor-icon">👤</div>
+                            <div class="actor-name">Carol</div>
+                        </div>
+                        <div class="step-content">
+                            <h4>4. Carol faz o mesmo</h4>
+                            <p>Entra via Team Create, plugin adiciona token dela</p>
+                            <div class="detail">
+                                ✓ Jogo final tem tokens de: Alice, Bob, Carol<br>
+                                ✓ TODOS no MESMO arquivo .rbxl
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="critical-question">
+            <h3>A Pergunta Que Você Fez</h3>
+            <div class="big-emoji">🤔</div>
+            <p>
+                "Como eles dão o salto do plugin pro jogo? Onde? Quem? Como informam os tokens?"
+            </p>
+        </div>
+
+        <div class="reality-check">
+            <h2>✅ A Resposta</h2>
+            
+            <p>
+                <strong>O "salto" acontece via Team Create do Roblox nativo.</strong> Não é o plugin que "conecta" os membros. 
+                É o sistema de colaboração do próprio Roblox Studio.
+            </p>
+
+            <p>
+                <strong>Fluxo Real:</strong>
+            </p>
+
+            <div class="diagram">
+<span class="person">Alice (líder)</span>
+<span class="arrow">↓</span>
+<span class="action">1. Usa plugin → cria projeto do template</span>
+<span class="arrow">↓</span>
+<span class="action">2. Publica o projeto no Roblox</span>
+<span class="arrow">↓</span>
+<span class="action">3. Habilita Team Create</span>
+<span class="arrow">↓</span>
+<span class="action">4. Adiciona Bob e Carol como colaboradores</span>
+
+<span class="person">Bob</span>
+<span class="arrow">↓</span>
+<span class="action">1. Recebe convite de Team Create (notificação do Roblox)</span>
+<span class="arrow">↓</span>
+<span class="action">2. Clica em "Editar" no jogo da Alice</span>
+<span class="arrow">↓</span>
+<span class="action">3. Studio abre O MESMO JOGO que a Alice criou</span>
+<span class="arrow">↓</span>
+<span class="action">4. Plugin detecta GameJamCore (objeto do template) → adiciona token do Bob</span>
+
+<span class="person">Carol</span>
+<span class="arrow">↓</span>
+<span class="action">(mesmo processo do Bob)</span>
+            </div>
+
+            <p>
+                <strong>Por que funciona:</strong> Quando Bob abre o jogo via Team Create, ele está literalmente 
+                editando o MESMO arquivo .rbxl que a Alice criou. Então quando o plugin dele executa e adiciona 
+                o token, está adicionando no lugar certo.
+            </p>
+
+            <p>
+                <strong>Como o plugin sabe qual jogo?</strong> O plugin não precisa "saber". Ele simplesmente olha 
+                o projeto que está ATUALMENTE aberto no Studio. Se esse projeto tem o objeto "GameJamCore" 
+                (que vem do template), ele sabe que é um jogo da Game Jam e adiciona o token ali.
+            </p>
+
+            <div class="conclusion">
+                <h3>📋 Resumo da Mecânica</h3>
+                <ul>
+                    <li>Líder cria projeto via plugin (token do líder é adicionado)</li>
+                    <li>Líder publica + Team Create + adiciona membros (manual via Roblox)</li>
+                    <li>Membros abrem o jogo via Team Create (Roblox nativo)</li>
+                    <li>Plugin dos membros detecta GameJamCore e adiciona tokens automaticamente</li>
+                    <li>Todos os tokens ficam no MESMO jogo porque todos estão editando o mesmo arquivo</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="solution-comparison">
+            <h2>💡 Opções de Como Membros Entram</h2>
+            <div class="solutions-grid">
+                <div class="solution-box">
+                    <div class="solution-title">
+                        <span>📱</span> Opção 1: Manual Roblox
+                    </div>
+                    <div class="solution-desc">
+                        Usar sistema nativo do Roblox Team Create sem automação extra.
+                    </div>
+                    <div class="solution-steps">
+                        <ol>
+                            <li>Líder publica o jogo</li>
+                            <li>Líder habilita Team Create</li>
+                            <li>Líder adiciona username dos membros</li>
+                            <li>Membros recebem notificação</li>
+                            <li>Membros clicam "Edit" no jogo</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="solution-box">
+                    <div class="solution-title">
+                        <span>🤖</span> Opção 2: Plugin Assistido
+                    </div>
+                    <div class="solution-desc">
+                        Plugin mostra instruções e facilita o processo.
+                    </div>
+                    <div class="solution-steps">
+                        <ol>
+                            <li>Plugin detecta grupo pré-formado (backend)</li>
+                            <li>Plugin mostra: "Publique este jogo"</li>
+                            <li>Plugin mostra: "Adicione estes usernames: @bob, @carol"</li>
+                            <li>Plugin copia lista para clipboard</li>
+                            <li>Líder cola no Team Create</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="solution-box">
+                    <div class="solution-title">
+                        <span>🔗</span> Opção 3: Link Direto
+                    </div>
+                    <div class="solution-desc">
+                        Líder compartilha link, membros entram diretamente.
+                    </div>
+                    <div class="solution-steps">
+                        <ol>
+                            <li>Líder publica + Team Create</li>
+                            <li>Líder copia link: roblox.com/games/123</li>
+                            <li>Líder compartilha em Discord/WhatsApp</li>
+                            <li>Membros clicam e pedem acesso</li>
+                            <li>Líder aprova acessos</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

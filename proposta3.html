@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Proposta 3 — Cinemático</title>
+    <style>
+      :root{--bg:#11131a;--ink:#f3f5fb;--muted:#a7b0c0;--accent:#40e0c5;--accent2:#ffb56b;}
+      *{box-sizing:border-box} html,body{margin:0;height:100%;font-family:"Sora",sans-serif;background:radial-gradient(circle at 20% 0%, #1b2030, #11131a 60%);color:var(--ink)}
+      .wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+      .frame{width:min(1400px,96vw);height:min(820px,92vh);border-radius:28px;padding:30px;display:grid;grid-template-rows:auto 1fr auto;gap:18px;background:linear-gradient(160deg,rgba(18,20,28,.95),rgba(10,12,18,.98));border:1px solid rgba(255,255,255,.08)}
+      .where{font-weight:900;letter-spacing:.12em;text-transform:uppercase;border:2px solid var(--accent);padding:10px 16px;border-radius:14px;background:rgba(64,224,197,.12);display:inline-block}
+      h1{font-size:40px;margin:0}
+      .sub{color:var(--muted);font-size:18px}
+      .main{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:center}
+      .visual{border:1px dashed rgba(255,255,255,.15);border-radius:18px;min-height:260px;display:grid;place-items:center;color:var(--muted);background:linear-gradient(160deg,rgba(64,224,197,.12),rgba(255,181,107,.12))}
+      .system{font-size:13px;color:var(--muted)}
+      .system ul{margin:8px 0 0;padding-left:18px}
+      .actions{display:flex;justify-content:flex-end;gap:12px}
+      button{padding:12px 20px;border-radius:12px;border:none;font-weight:700}
+      .primary{background:var(--accent);color:#041716}
+      .footer{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="frame">
+        <div class="where">VOCÊ ESTÁ: ROBLOX — JOGO MASTERTECH</div>
+        <div class="main">
+          <div>
+            <h1>Check-in Expedição Roblox</h1>
+            <div class="sub">Participe da Game Jam.</div>
+            <div class="actions" style="margin-top:24px"><button class="primary">Participar</button></div>
+          </div>
+          <div class="visual">Cena de entrada (cinemática)</div>
+        </div>
+        <div class="system">
+          <strong>O que o sistema registra</strong>
+          <ul>
+            <li>userId / username detectados</li>
+            <li>checkin_started</li>
+            <li>age gate (plataforma)</li>
+          </ul>
+        </div>
+        <div class="footer"><span>Tela 2 de 15</span><span>Próximo: Tema</span></div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Proposta 2 — HUD Produto</title>
+    <style>
+      :root{--bg:#f7f2ea;--ink:#1f2430;--muted:#647081;--accent:#0fb7a1;--line:rgba(31,36,48,.12)}
+      *{box-sizing:border-box} html,body{margin:0;height:100%;font-family:"Sora",sans-serif;background:var(--bg);color:var(--ink)}
+      .wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+      .frame{width:min(1400px,96vw);height:min(820px,92vh);background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;grid-template-rows:auto 1fr auto;gap:16px}
+      .top{display:flex;justify-content:space-between;align-items:center}
+      .where{font-weight:900;text-transform:uppercase;letter-spacing:.1em;border:2px solid var(--accent);padding:8px 14px;border-radius:12px;background:rgba(15,183,161,.08)}
+      .next{color:var(--muted);font-size:13px}
+      .main{display:grid;grid-template-columns:2.2fr 1fr;gap:16px}
+      .content{border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;align-content:start}
+      h1{margin:0;font-size:36px}
+      .sub{color:var(--muted)}
+      .visual{border:1px dashed var(--line);border-radius:16px;padding:18px;display:grid;place-items:center;color:var(--muted);min-height:220px;background:linear-gradient(160deg,rgba(15,183,161,.12),rgba(255,181,107,.12))}
+      .system{border:1px solid var(--line);border-radius:16px;padding:14px;font-size:13px;color:var(--muted);background:#fff}
+      .system ul{margin:8px 0 0;padding-left:18px}
+      .actions{display:flex;justify-content:flex-end;gap:12px}
+      button{padding:12px 20px;border-radius:12px;border:none;font-weight:700}
+      .primary{background:var(--accent);color:#03211d}
+      .secondary{background:#fff;border:1px solid var(--line)}
+      .footer{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="frame">
+        <div class="top">
+          <div class="where">VOCÊ ESTÁ: ROBLOX — JOGO MASTERTECH</div>
+          <div class="next">Tela 2 de 15 · Próximo: Tema</div>
+        </div>
+        <div class="main">
+          <div class="content">
+            <h1>Check-in Expedição Roblox</h1>
+            <div class="sub">Participe da Game Jam.</div>
+            <div class="visual">Visual da tela de entrada</div>
+          </div>
+          <div class="system">
+            <strong>O que o sistema registra</strong>
+            <ul>
+              <li>userId / username detectados</li>
+              <li>checkin_started</li>
+              <li>age gate (plataforma)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="secondary">Voltar</button>
+          <button class="primary">Participar</button>
+        </div>
+        <div class="footer"><span>ETAPA: Check-in</span><span>Próximo: Tema</span></div>
+      </div>
+    </div>
+  </body>
+</html>

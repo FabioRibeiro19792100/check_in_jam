@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expedição Roblox - Game Jam UI Flow</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .progress-bar {
+            display: flex;
+            background: #f0f0f0;
+            padding: 20px;
+            gap: 10px;
+            overflow-x: auto;
+        }
+        .progress-step {
+            flex: 1;
+            min-width: 80px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            background: #e0e0e0;
+            color: #666;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .progress-step.active {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+        .progress-step.completed {
+            background: #10b981;
+            color: white;
+        }
+        .screen { display: none; padding: 40px; min-height: 500px; }
+        .screen.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .screen-header { text-align: center; margin-bottom: 30px; }
+        .screen-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+        .screen-subtitle { color: #6b7280; font-size: 16px; }
+        .theme-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .theme-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 30px 20px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            color: white;
+            border: 3px solid transparent;
+        }
+        .theme-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .theme-card.selected {
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.3);
+        }
+        .theme-card .icon { font-size: 48px; margin-bottom: 10px; }
+        .theme-card .name { font-size: 20px; font-weight: 600; }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn:disabled { background: #d1d5db; cursor: not-allowed; }
+        .btn-success { background: #10b981; }
+        .btn-success:hover:not(:disabled) { background: #059669; }
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+        .status-registered { background: #dbeafe; color: #1e40af; }
+        .status-verified { background: #d1fae5; color: #065f46; }
+        .studio-interface {
+            background: #1f2937;
+            border-radius: 10px;
+            padding: 20px;
+            color: white;
+            margin: 20px 0;
+        }
+        .studio-checklist { list-style: none; padding: 0; }
+        .studio-checklist li {
+            padding: 15px;
+            margin: 10px 0;
+            background: #374151;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .studio-checklist li.completed { background: #065f46; }
+        .studio-checklist .check {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #4b5563;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .studio-checklist li.completed .check { background: #10b981; }
+        .member-input { width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 16px; margin-bottom: 10px; }
+        .member-list { background: #f9fafb; border-radius: 8px; padding: 15px; margin-top: 15px; }
+        .member-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        .member-status { font-size: 12px; padding: 4px 12px; border-radius: 12px; }
+        .member-status.valid { background: #d1fae5; color: #065f46; }
+        .member-status.invalid { background: #fee2e2; color: #991b1b; }
+        .mode-selection {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .mode-card {
+            padding: 30px;
+            border: 3px solid #e5e7eb;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .mode-card:hover { border-color: #667eea; transform: translateY(-3px); }
+        .mode-card.selected { border-color: #667eea; background: #ede9fe; }
+        .mode-card .icon { font-size: 64px; margin-bottom: 15px; }
+        .mode-card .title { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="progress-bar">
+            <div class="progress-step active">Check-in</div>
+            <div class="progress-step">Tema</div>
+            <div class="progress-step">Plugin</div>
+            <div class="progress-step">Template</div>
+            <div class="progress-step">Desenvolver</div>
+            <div class="progress-step">Modo</div>
+            <div class="progress-step">Grupo</div>
+            <div class="progress-step">Submissão</div>
+        </div>
+
+        <div class="screen active" id="screen-1">
+            <div class="screen-header">
+                <div class="screen-title">🚀 Expedição Roblox</div>
+                <div class="screen-subtitle">Bem-vindo à Game Jam!</div>
+            </div>
+            <div style="text-align: center; margin: 60px 0;">
+                <div style="font-size: 120px;">🎮</div>
+                <p style="font-size: 18px; margin: 30px 0; color: #4b5563;">Participe da maior Game Jam do Roblox em português!</p>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-success" onclick="nextStep()">✨ Participar</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screen-2">
+            <div class="screen-header">
+                <div class="screen-title">Escolha seu Tema</div>
+                <div class="screen-subtitle">Selecione um tema para sua criação</div>
+                <span class="status-badge status-registered">✓ Inscrito</span>
+            </div>
+            <div class="theme-cards">
+                <div class="theme-card" onclick="selectTheme(this, 'Aventura')">
+                    <div class="icon">🏔️</div>
+                    <div class="name">Aventura</div>
+                </div>
+                <div class="theme-card" onclick="selectTheme(this, 'Espacial')">
+                    <div class="icon">🚀</div>
+                    <div class="name">Espacial</div>
+                </div>
+                <div class="theme-card" onclick="selectTheme(this, 'Medieval')">
+                    <div class="icon">🏰</div>
+                    <div class="name">Medieval</div>
+                </div>
+                <div class="theme-card" onclick="selectTheme(this, 'Futurista')">
+                    <div class="icon">🤖</div>
+                    <div class="name">Futurista</div>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn" id="theme-next" disabled onclick="nextStep()">Continuar</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screen-3">
+            <div class="screen-header">
+                <div class="screen-title">Abrir Roblox Studio</div>
+                <div class="screen-subtitle">Inicie o desenvolvimento com o Plugin Mastertech</div>
+            </div>
+            <div class="info-box">
+                <strong>📌 Instruções:</strong> Abra o Roblox Studio e clique no botão "Game Jam — Start" no Plugin Mastertech
+            </div>
+            <div class="studio-interface">
+                <h3 style="margin-bottom: 20px;">🛠️ Plugin Mastertech</h3>
+                <div style="background: #4b5563; padding: 20px; border-radius: 8px; margin: 15px 0;">
+                    <div style="font-size: 14px; margin-bottom: 10px;">Status de Acesso:</div>
+                    <div style="font-size: 16px; color: #10b981; font-weight: 600;">✓ Verificado - Acesso liberado</div>
+                </div>
+                <button class="btn btn-success" style="width: 100%; margin-top: 20px;" onclick="nextStep()">🎯 Game Jam — Start</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screen-4">
+            <div class="screen-header">
+                <div class="screen-title">Template Oficial</div>
+                <div class="screen-subtitle">Criando seu projeto a partir do template</div>
+            </div>
+            <div class="studio-interface">
+                <h3 style="margin-bottom: 20px;">📦 Template Expedição</h3>
+                <ul class="studio-checklist">
+                    <li class="completed"><div class="check">✓</div><div>Instanciar Template Expedição</div></li>
+                    <li class="completed"><div class="check">✓</div><div>Gerar ProjectID único: #EXP-2026-7841</div></li>
+                    <li class="completed"><div class="check">✓</div><div>Estrutura base carregada</div></li>
+                </ul>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-success" onclick="nextStep()">Iniciar Desenvolvimento ➜</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screen-5">
+            <div class="screen-header">
+                <div class="screen-title">Desenvolvimento Livre</div>
+                <div class="screen-subtitle">Construa seu jogo no Roblox Studio</div>
+                <span class="status-badge status-verified">✓ Creator Verificado</span>
+            </div>
+            <div class="studio-interface">
+                <h3 style="margin-bottom: 20px;">🎨 Checklist de Validação</h3>
+                <ul class="studio-checklist">
+                    <li class="completed"><div class="check">✓</div><div>Inserir base do jogo</div></li>
+                    <li class="completed"><div class="check">✓</div><div>Configurar estruturas</div></li>
+                    <li class="completed"><div class="check">✓</div><div>Posicionar elementos</div></li>
+                    <li class="completed"><div class="check">✓</div><div>Criar bandeira identificadora</div></li>
+                    <li class="completed"><div class="check">✓</div><div>Validação automática concluída</div></li>
+                </ul>
+            </div>
+            <div class="info-box">
+                💡 Agora você pode desenvolver livremente! Quando terminar, volte para submeter seu jogo.
+            </div>
+            <div class="button-group">
+                <button class="btn btn-success" onclick="nextStep()">Pronto para Submeter ➜</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screen-6">
+            <div class="screen-header">
+                <div class="screen-title">Modo de Submissão</div>
+                <div class="screen-subtitle">Como você quer participar?</div>
+            </div>
+            <div class="mode-selection">
+                <div class="mode-card" onclick="selectMode(this, 'individual')">
+                    <div class="icon">👤</div>
+                    <div class="title">Individual</div>
+                    <p style="color: #6b7280; margin-top: 10px;">Participe sozinho</p>
+                </div>
+                <div class="mode-card" onclick="selectMode(this, 'grupo')">
+                    <div class="icon">👥</div>
+                    <div class="title">Em Grupo</div>
+                    <p style="color: #6b7280; margin-top: 10px;">Até 4 membros</p>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn" id="mode-next" disabled onclick="nextStep()">Continuar</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screen-7">
+            <div class="screen-header">
+                <div class="screen-title">Membros do Grupo</div>
+                <div class="screen-subtitle">Adicione os usernames dos participantes</div>
+            </div>
+            <div style="margin: 20px 0;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">Username do Roblox:</label>
+                <input type="text" class="member-input" id="member-input" placeholder="Digite o username...">
+                <button class="btn" onclick="addMember()">Adicionar Membro</button>
+            </div>
+            <div class="member-list" id="member-list" style="display: none;">
+                <h4 style="margin-bottom: 15px;">Membros Adicionados:</h4>
+            </div>
+            <div class="button-group">
+                <button class="btn" id="group-next" disabled onclick="nextStep()">Validar e Continuar</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screen-8">
+            <div class="screen-header">
+                <div class="screen-title">🎉 Submissão Concluída!</div>
+                <div class="screen-subtitle">Seu jogo foi submetido com sucesso</div>
+            </div>
+            <div style="text-align: center; padding: 40px;">
+                <div style="font-size: 100px;">✅</div>
+                <h2 style="margin: 30px 0; color: #1f2937;">Parabéns!</h2>
+                <p style="font-size: 18px; color: #6b7280; margin-bottom: 20px;">
+                    Sua participação foi registrada na Expedição Roblox
+                </p>
+                <div class="status-badge" style="background: #d1fae5; color: #065f46; font-size: 16px;">
+                    Status: SUBMITTED ✓
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>📊 Detalhes da Submissão:</strong><br>
+                Project ID: #EXP-2026-7841<br>
+                Tema: <span id="final-theme">-</span><br>
+                Modo: <span id="final-mode">-</span><br>
+                Data: 12/02/2026
+            </div>
+            <div class="button-group">
+                <button class="btn" onclick="resetFlow()">↻ Reiniciar Demo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let selectedTheme = null;
+        let selectedMode = null;
+        let members = [];
+
+        function updateProgressBar() {
+            document.querySelectorAll('.progress-step').forEach((step, index) => {
+                const stepNum = index + 1;
+                step.classList.remove('active', 'completed');
+                if (stepNum === currentStep) {
+                    step.classList.add('active');
+                } else if (stepNum < currentStep) {
+                    step.classList.add('completed');
+                }
+            });
+        }
+
+        function nextStep() {
+            document.getElementById('screen-' + currentStep).classList.remove('active');
+            if (currentStep === 6 && selectedMode === 'individual') {
+                currentStep = 8;
+            } else {
+                currentStep++;
+            }
+            document.getElementById('screen-' + currentStep).classList.add('active');
+            updateProgressBar();
+            if (currentStep === 8) {
+                document.getElementById('final-theme').textContent = selectedTheme || '-';
+                document.getElementById('final-mode').textContent = selectedMode === 'individual' ? 'Individual' : 'Em Grupo';
+            }
+        }
+
+        function selectTheme(card, theme) {
+            document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedTheme = theme;
+            document.getElementById('theme-next').disabled = false;
+        }
+
+        function selectMode(card, mode) {
+            document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedMode = mode;
+            document.getElementById('mode-next').disabled = false;
+        }
+
+        function addMember() {
+            const input = document.getElementById('member-input');
+            const username = input.value.trim();
+            if (username && members.length < 4) {
+                const isValid = Math.random() > 0.3;
+                members.push({ username, isValid });
+                const list = document.getElementById('member-list');
+                list.style.display = 'block';
+                const item = document.createElement('div');
+                item.className = 'member-item';
+                item.innerHTML = '<span><strong>@' + username + '</strong></span><span class="member-status ' + (isValid ? 'valid' : 'invalid') + '">' + (isValid ? '✓ Verificado' : '✗ Não elegível') + '</span>';
+                list.appendChild(item);
+                input.value = '';
+                const allValid = members.every(m => m.isValid);
+                document.getElementById('group-next').disabled = !allValid || members.length === 0;
+            }
+        }
+
+        function resetFlow() {
+            currentStep = 1;
+            selectedTheme = null;
+            selectedMode = null;
+            members = [];
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-1').classList.add('active');
+            document.querySelectorAll('.theme-card, .mode-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById('member-list').style.display = 'none';
+            document.getElementById('member-list').innerHTML = '<h4 style="margin-bottom: 15px;">Membros Adicionados:</h4>';
+            updateProgressBar();
+        }
+
+        document.querySelectorAll('.progress-step').forEach((step, index) => {
+            step.addEventListener('click', () => {
+                const targetStep = index + 1;
+                if (targetStep <= currentStep) {
+                    document.getElementById('screen-' + currentStep).classList.remove('active');
+                    currentStep = targetStep;
+                    document.getElementById('screen-' + currentStep).classList.add('active');
+                    updateProgressBar();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
